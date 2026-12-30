@@ -1,0 +1,2 @@
+Titles: each shows the original with a translation in brackets, with no manual work needed. Machine translation can get literary titles wrong, so for curated books you can set your own in books.json, for example "titles": {"sv": "Samhällets olycksbarn"}.
+Interface: the labels are translated automatically and saved on the device. Error messages stay in English. To fix awkward wording, add a file such as ui/sv.json with lines like {"Close": "Stäng"}.

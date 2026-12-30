@@ -32,11 +32,14 @@ textarea{width:100%;box-sizing:border-box;height:8rem;font:inherit}
 <progress id="bar" max="1" hidden></progress>
 <main>
 <div id="library">
+<p><label><span id="speak">I speak</span> <select id="src"></select></label></p>
 <h1>My books</h1>
 <div id="books"></div>
 <p id="status"></p>
 <h2>Get books</h2>
 <p><select id="lang" aria-label="Language to learn"></select></p>
+<div id="shelf"></div>
+<h3>Search Project Gutenberg</h3>
 <p><input id="query" placeholder="Title or author"> <select id="sort"><option value="popular">Most popular</option><option value="descending">Newest</option><option value="title">Title</option></select> <button id="search">Search</button></p>
 <p><input id="proxy" type="url" placeholder="Download server (your workers.dev address)" style="width:100%"></p>
 <div id="found"></div>
@@ -59,7 +62,10 @@ textarea{width:100%;box-sizing:border-box;height:8rem;font:inherit}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 let LANG='es';
-const langName=c=>{try{return new Intl.DisplayNames(['en'],{type:'language'}).of(c)}catch{return c}};
+let UI={};
+const t=s=>UI[s]||s;
+const SRC=(()=>{try{return JSON.parse(localStorage.getItem('src'))}catch{}})()||navigator.language.split('-')[0];
+const langName=c=>{try{return new Intl.DisplayNames([SRC],{type:'language'}).of(c)}catch{return c}};
 const SAMPLE=`El gato de Ana
 
 Ana tiene un gato pequeño. El gato se llama Sol. Por la mañana, Sol duerme cerca de la ventana. Por la noche, corre por toda la casa.
@@ -71,10 +77,22 @@ const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=
 
 // Intl.Segmenter also splits languages written without spaces, such as Chinese
 const segment=(s,g)=>[...new Intl.Segmenter(LANG,{granularity:g}).segment(s)];
+const ELIDED=/^((?:[cdjlmnst]|qu|jusqu|lorsqu|puisqu|quoiqu|dell|nell|all|dall|sull|quell|quest)['’])(?=\p{L})/iu;
+function tokens(text){
+  const out=[];
+  for(const p of segment(text,'word')){
+    const last=out.at(-1), before=out.at(-2);
+    if(p.isWordLike&&/^[-‐]$/.test(last?.segment)&&before?.isWordLike){out.splice(-2,2,{segment:before.segment+'-'+p.segment,isWordLike:true});continue}
+    const m=p.isWordLike&&/^(fr|it|ca)$/.test(LANG)&&p.segment.match(ELIDED);
+    if(m)out.push({segment:m[1],isWordLike:true},{segment:p.segment.slice(m[1].length),isWordLike:true});
+    else out.push({segment:p.segment,isWordLike:p.isWordLike});
+  }
+  return out;
+}
 function show(text){
   $('text').replaceChildren();
   for(const s of segment(text,'sentence'))
-    for(const p of segment(s.segment,'word')){
+    for(const p of tokens(s.segment)){
       if(!p.isWordLike){$('text').append(p.segment);continue}
       const w=el('span',p.segment);w.className='w';
       w.onclick=()=>tap(w,s.segment.trim());
@@ -102,21 +120,37 @@ async function define(word){
     return {pos:e.partOfSpeech,lemma,senses:senses.slice(0,3)};
   }).filter(e=>e.senses.length);
 }
-async function translate(q){
-  const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${LANG==='zh'?'zh-CN':LANG}|en`);
+async function translate(q,from=LANG,to=SRC){
+  if(from===to)return q;
+  const key=`t:${from}|${to}:${q}`, saved=store.get(key);
+  if(saved)return saved;
+  const code=c=>c==='zh'?'zh-CN':c;
+  const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${code(from)}|${code(to)}`);
   const j=await r.json();
   if(j.responseStatus!=200)throw Error('translation unavailable');
+  store.set(key,j.responseData.translatedText);
   return j.responseData.translatedText;
 }
+// A book title followed by its translation into the reader's language
+function titled(title,code,known){
+  const note=el('small',known?` (${known})`:'');
+  if(!known)translate(title,code).then(x=>{if(x.toLowerCase()!==title.toLowerCase())note.textContent=` (${x})`}).catch(()=>{});
+  return note;
+}
 const pending=new Map(), done=new Set(), failed=new Map();
-const keyOf=w=>'w3:'+LANG+':'+w.toLowerCase();
+const norm=w=>w.replace(/’/g,"'");
+const keyOf=w=>'w3:'+LANG+':'+norm(w.toLowerCase());
 function lookup(word){
-  const low=word.toLowerCase(), key=keyOf(word);
+  const low=norm(word.toLowerCase()), key=keyOf(word);
   if(!pending.has(key))pending.set(key,(async()=>{
     const saved=await db('get',key,'words').catch(()=>null);
     if(saved)return saved.e;
     let entries=await define(low);
-    if(!entries.length&&word!==low)entries=await define(word);
+    if(!entries.length&&word!==low)entries=await define(norm(word));
+    if(!entries.length&&low.includes('-')){
+      const parts=low.split('-').filter(Boolean), found=await Promise.all(parts.map(x=>lookup(x)));
+      return found.flatMap((es,i)=>es.slice(0,1).map(e=>({...e,part:parts[i]})));
+    }
     await Promise.all(entries.filter(e=>e.lemma).map(async e=>{
       const base=await define(e.lemma);
       e.base=(base.find(b=>b.pos===e.pos)||base[0])?.senses.slice(0,2);
@@ -167,7 +201,7 @@ function ipa(word){
   }
   return '/'+u.map(c=>c.p).join('')+'/';
 }
-const button=(label,fn)=>{const b=el('button',label);b.onclick=fn;return b};
+const button=(label,fn)=>{const b=el('button',t(label));b.onclick=fn;return b};
 
 // English present tense only; other forms keep their grammar label
 function inflect(grammar,gloss){
@@ -184,12 +218,13 @@ function inflect(grammar,gloss){
   return null;
 }
 function headline(e){
+  if(e.part)return e.part+': '+headline({...e,part:''});
   const g=e.senses.map(s=>s.meaning).join(' '), base=e.base?.[0]?.meaning;
   if(!e.lemma||!base)return `${e.senses[0].meaning} (${e.pos.toLowerCase()})`;
   return `${inflect(g,base)||base} (${e.pos.toLowerCase()}, form of ${e.lemma})`;
 }
 function details(entries){
-  const box=el('details');box.append(el('summary','Grammar and more meanings'));
+  const box=el('details');box.append(el('summary',t('Grammar and more meanings')));
   for(const e of entries){
     box.append(el('h3',e.pos+(e.lemma?' · base form: '+e.lemma:'')));
     for(const s of [...e.senses,...(e.base||[])]){
@@ -205,7 +240,7 @@ async function tap(span,sentence){
   document.querySelector('.on')?.classList.remove('on');
   span.classList.add('on');
   const word=current=span.textContent, pop=$('pop');
-  const result=el('div','Looking up…'), translation=el('div');
+  const result=el('div',t('Looking up…')), translation=el('div');
   pop.hidden=false;
   pop.classList.toggle('top',span.getBoundingClientRect().top>innerHeight/2);
   pop.replaceChildren(translation,el('h2',word),el('div',ipa(word)),button('Play word',()=>speak(word)),' ',
@@ -213,7 +248,7 @@ async function tap(span,sentence){
     button('Translate sentence',async()=>{
       translation.className='sent';
       const t=await translate(sentence).catch(()=>'Couldn’t translate. Try again later.');
-      translation.replaceChildren(el('small','Sentence in English'),el('div',t));pop.scrollTop=0;
+      translation.replaceChildren(el('small',t('Translation')),el('div',t));pop.scrollTop=0;
     }),' ',button('Close',()=>pop.hidden=true),result);
   pop.scrollTop=0;
   try{
@@ -227,7 +262,11 @@ async function tap(span,sentence){
       const t=await translate(word);
       result.textContent='Not in the dictionary. Machine guess: '+t;return;
     }
-    result.replaceChildren(...entries.map(e=>el('p',headline(e))),details(entries));
+    result.replaceChildren(...entries.map(e=>{
+      const line=el('p',headline(e));
+      if(SRC!=='en')translate(line.textContent,'en').then(x=>line.textContent=x).catch(()=>{});
+      return line;
+    }),details(entries));
   }catch(e){result.textContent='Lookup failed: '+e.message}
 }
 
@@ -302,7 +341,7 @@ async function add(title,raw,rawToc=[],lang='es'){
 }
 
 let book,timer;
-const words=t=>segment(t,'word').filter(p=>p.isWordLike).map(p=>p.segment);
+const words=t=>tokens(t).filter(p=>p.isWordLike).map(p=>p.segment);
 let pages=[],pi=0,mode=store.get('mode')||'pages';
 const spans=()=>[...$('text').querySelectorAll('.w')];
 const firstVisible=()=>Math.max(0,spans().findIndex(w=>w.getBoundingClientRect().bottom>0));
@@ -343,7 +382,7 @@ function render(){
   LANG=book.lang||'es';$('text').lang=LANG;
   $('pop').hidden=true;
   document.body.classList.toggle('paged',mode==='pages');
-  $('mode').textContent=mode==='pages'?'Scroll':'Pages';
+  $('mode').textContent=t(mode==='pages'?'Scroll':'Pages');
   $('toc').replaceChildren(...(book.toc||[]).map((e,i)=>new Option(e.label,i)));
   $('toc').hidden=!book.toc?.length;
   show(book.chapters[book.ch]);
@@ -396,7 +435,7 @@ async function library(){
   $('books').replaceChildren(...[...groups].sort((a,b)=>langName(a[0]).localeCompare(langName(b[0]))).flatMap(([code,list])=>[el('h3',langName(code)),
     ...list.sort((a,b)=>a.title.localeCompare(b.title,code)).map(b=>{
       const row=el('p');
-      row.append(button(`${b.title} (${b.ch+1}/${b.chapters.length})`,()=>{book=b;$('library').hidden=true;$('reader').hidden=false;render()}),' ',
+      row.append(titled(b.title,code),' ',button(`${b.title} (${b.ch+1}/${b.chapters.length})`,()=>{book=b;$('library').hidden=true;$('reader').hidden=false;render()}),' ',
         button('Delete',async()=>{if(confirm('Delete '+b.title+'?')){await db('delete',b.id);library()}}));
       return row;
     })]));
@@ -438,15 +477,16 @@ async function viaProxy(path){
 const catalogs={};
 const fold=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 function card(b,code){
-  const row=el('p',`${b.title}, ${b.authors} `);
+  const row=el('p',b.title);
+  row.append(titled(b.title,code),`, ${b.authors} `);
   const get=button('Download',async()=>{
-    get.disabled=true;get.textContent='Downloading…';
+    get.disabled=true;get.textContent=t('Downloading…');
     try{
       const blob=await (await viaProxy('/book?id='+b.id)).blob();
       const epub=await readEpub(new File([blob],b.title+'.epub'));
       await add(epub.title,epub.chapters,epub.toc,code);
-      get.textContent='Added';
-    }catch(e){get.disabled=false;get.textContent='Retry';$('status').textContent='Download failed: '+e.message}
+      get.textContent=t('Added');
+    }catch(e){get.disabled=false;get.textContent=t('Retry');$('status').textContent='Download failed: '+e.message}
   });
   row.append(get);return row;
 }
@@ -471,19 +511,54 @@ async function find(n){
 $('search').onclick=()=>find(1);
 $('more').onclick=()=>find(page+1);
 $('query').onkeydown=e=>{if(e.key==='Enter')find(1)};
-$('proxy').value=store.get('proxy')||'';
+$('proxy').value=store.get('proxy')||'https://bookdownloader.joakimfannick.workers.dev';
 (async()=>{
+  await localize();
+  library();
   let codes={es:0};
   try{const r=await fetch('catalog/languages.json');if(!r.ok)throw 0;codes=await r.json()}
   catch{$('found').textContent='No catalog found. Run build_catalog.py and upload the catalog folder.'}
   const sorted=Object.keys(codes).sort((a,b)=>langName(a).localeCompare(langName(b)));
-  for(const id of ['lang','own']){
-    $(id).replaceChildren(...sorted.map(c=>new Option(langName(c),c)));
-    $(id).value=store.get('lang')||'es';
+  for(const id of ['lang','own','src']){
+    $(id).replaceChildren(...[...new Set([...sorted,'en',SRC])].sort((a,b)=>langName(a).localeCompare(langName(b))).map(c=>new Option(langName(c),c)));
+    $(id).value=id==='src'?SRC:store.get('lang')||'es';
   }
+  shelf();
   if(codes[$('lang').value])find(1);
 })();
-$('lang').onchange=()=>{store.set('lang',$('lang').value);$('own').value=$('lang').value;find(1)};
+async function shelf(){
+  const code=$('lang').value;
+  const all=await fetch('books/books.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
+  const list=all.filter(b=>b.lang===code).sort((a,b)=>a.level-b.level);
+  $('shelf').replaceChildren(...(list.length?[el('h3',t('Picked for learners'))]:[]),...list.map(b=>{
+    const row=el('p',`${t('Level')} ${b.level} · ${b.title}`);
+    row.append(titled(b.title,code,b.titles?.[SRC]),`${b.author?', '+b.author:''} `);
+    const get=button('Add',async()=>{
+      get.disabled=true;
+      try{
+        const r=await fetch('books/'+b.file);
+        if(!r.ok)throw Error(r.status);
+        const blob=await r.blob();
+        if(b.file.endsWith('.epub')){const e=await readEpub(new File([blob],b.title));await add(b.title,e.chapters,e.toc,code)}
+        else await add(b.title,split(await blob.text()),[],code);
+        get.textContent='Added';
+      }catch(e){get.disabled=false;$('status').textContent='Couldn’t add the book: '+e.message}
+    });
+    row.append(get);return row;
+  }));
+}
+$('src').onchange=()=>{store.set('src',$('src').value);location.reload()};
+async function localize(){
+  if(SRC==='en')return;
+  UI=await fetch(`ui/${SRC}.json`).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  const fixed=[...document.querySelectorAll('#speak,h1,h2,#library h3,summary,#sort option,#search,#more,#load,#home,#prev,#next,#mode,.file,details p')].map(e=>e.firstChild).filter(n=>n?.nodeType===3&&n.textContent.trim());
+  const fields=[...document.querySelectorAll('[placeholder]')];
+  const strings=[...fixed.map(n=>n.textContent.trim()),...fields.map(f=>f.placeholder),'Download','Add','Delete','Downloading…','Added','Retry','Looking up…','Translation','Grammar and more meanings','Picked for learners','Level','Play word','Play sentence','Translate sentence','Close','Scroll','Pages'];
+  for(const x of new Set(strings))if(!UI[x])UI[x]=await translate(x,'en').catch(()=>x);
+  fixed.forEach(n=>n.textContent=t(n.textContent.trim())+' ');
+  fields.forEach(f=>f.placeholder=t(f.placeholder));
+}
+$('lang').onchange=()=>{shelf();store.set('lang',$('lang').value);$('own').value=$('lang').value;find(1)};
 resize(0);
 try{Object.keys(localStorage).filter(k=>/^w\d?:/.test(k)).forEach(k=>localStorage.removeItem(k))}catch{}
 (async()=>{

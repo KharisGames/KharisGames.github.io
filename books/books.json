@@ -1,0 +1,47 @@
+[
+ {
+  "file": "es/A First Spanish Reader - Erwin W. Roessler and Alfred Remy.epub",
+  "title": "A First Spanish Reader - Erwin W. Roessler and Alfred Remy",
+  "author": "",
+  "level": 4,
+  "lang": "es",
+  "rare": 0.415,
+  "sentence": 4.9
+ },
+ {
+  "file": "es/El crimen y el castigo by Fyodor Dostoyevsky.epub",
+  "title": "El crimen y el castigo by Fyodor Dostoyevsky",
+  "author": "",
+  "level": 4,
+  "lang": "es",
+  "rare": 0.272,
+  "sentence": 12.8
+ },
+ {
+  "file": "fr/Le tour du monde en quatre-vingts jours - Jules Verne.epub",
+  "title": "Le tour du monde en quatre-vingts jours - Jules Verne",
+  "author": "",
+  "level": 4,
+  "lang": "fr",
+  "rare": 0.305,
+  "sentence": 14.9
+ },
+ {
+  "file": "fr/Vingt mille Lieues Sous Les Mers - Jules Verne.epub",
+  "title": "Vingt mille Lieues Sous Les Mers - Jules Verne",
+  "author": "",
+  "level": 4,
+  "lang": "fr",
+  "rare": 0.296,
+  "sentence": 16.2
+ },
+ {
+  "file": "zh/史記 - Qian Sima.epub",
+  "title": "史記 - Qian Sima",
+  "author": "",
+  "level": 4,
+  "lang": "zh",
+  "rare": 0.702,
+  "sentence": 15.0
+ }
+]
