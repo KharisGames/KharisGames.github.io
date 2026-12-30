@@ -5,8 +5,8 @@
   "author": "",
   "level": 4,
   "lang": "es",
-  "rare": 0.415,
-  "sentence": 4.9
+  "rare": 0.283,
+  "sentence": 4.3
  },
  {
   "file": "es/El crimen y el castigo by Fyodor Dostoyevsky.epub",
@@ -14,8 +14,8 @@
   "author": "",
   "level": 4,
   "lang": "es",
-  "rare": 0.272,
-  "sentence": 12.8
+  "rare": 0.168,
+  "sentence": 12.4
  },
  {
   "file": "fr/Le tour du monde en quatre-vingts jours - Jules Verne.epub",
@@ -23,8 +23,8 @@
   "author": "",
   "level": 4,
   "lang": "fr",
-  "rare": 0.305,
-  "sentence": 14.9
+  "rare": 0.174,
+  "sentence": 13.9
  },
  {
   "file": "fr/Vingt mille Lieues Sous Les Mers - Jules Verne.epub",
@@ -32,8 +32,8 @@
   "author": "",
   "level": 4,
   "lang": "fr",
-  "rare": 0.296,
-  "sentence": 16.2
+  "rare": 0.195,
+  "sentence": 15.7
  },
  {
   "file": "zh/史記 - Qian Sima.epub",
@@ -41,7 +41,7 @@
   "author": "",
   "level": 4,
   "lang": "zh",
-  "rare": 0.702,
-  "sentence": 15.0
+  "rare": 0.58,
+  "sentence": 14.8
  }
 ]
