@@ -28,7 +28,7 @@ for path in sorted(root.glob("*/*")):
     common = set(top_n_list(lang, 5000))
     rare = sum(w not in common for w in words) / max(len(words), 1)
     length = len(words) / max(len(re.findall(r"[.!?。！？]+", text)), 1)
-    auto = 1 + sum(rare > x for x in (.05, .09, .13)) + (length > 20)
+    auto = min(5, 1 + sum(rare > x for x in (.10, .15, .22, .35)) + (length > 20))
     b = old.get(file, {"file": file, "title": path.stem, "author": ""})
     # Set "override" by hand in books.json to fix a level
     b.update(lang=lang, level=b.get("override", auto), rare=round(rare, 3), sentence=round(length, 1))
