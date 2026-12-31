@@ -1,4 +1,4 @@
-<!doctype html> 
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -161,16 +161,23 @@ function lookup(word){
   })().finally(()=>pending.delete(key)));
   return pending.get(key);
 }
-let voices=[],utterance;
+let voices=[],utterance,plainVoice=false,watch;
 const loadVoices=()=>voices=speechSynthesis.getVoices();
 loadVoices();speechSynthesis.onvoiceschanged=loadVoices;
-function speak(t){
+function speak(text){
   const s=speechSynthesis;
   if(!voices.length)loadVoices();
   if(s.speaking||s.pending)s.cancel();
-  utterance=new SpeechSynthesisUtterance(t);utterance.lang=LANG==='es'?'es-ES':LANG;utterance.rate=.9;
+  utterance=new SpeechSynthesisUtterance(text);utterance.lang=LANG==='es'?'es-ES':LANG;utterance.rate=.9;
   const v=voices.find(v=>v.lang===utterance.lang)||voices.find(v=>v.lang.startsWith(LANG));
-  if(v)utterance.voice=v;
+  if(v&&!plainVoice)utterance.voice=v;
+  clearTimeout(watch);
+  utterance.onstart=()=>clearTimeout(watch);
+  const tried=plainVoice?'system default':v?.name||'none found';
+  watch=setTimeout(()=>{
+    plainVoice=!plainVoice;s.cancel();
+    $('pop').append(el('p',`No sound started (voice: ${tried}, ${voices.length} installed). Tap play again to try another voice.`));
+  },3000);
   utterance.onerror=e=>{if(!/cancel|interrupt/.test(e.error))alert('Audio failed: '+e.error)};
   s.resume();s.speak(utterance);
 }
@@ -247,8 +254,8 @@ async function tap(span,sentence){
     button('Play sentence',()=>speak(sentence)),' ',
     button('Translate sentence',async()=>{
       translation.className='sent';
-      const t=await translate(sentence).catch(()=>'Couldn’t translate. Try again later.');
-      translation.replaceChildren(el('small',t('Translation')),el('div',t));pop.scrollTop=0;
+      const translated=await translate(sentence).catch(()=>'Couldn’t translate. Try again later.');
+      translation.replaceChildren(el('small',t('Translation')),el('div',translated));pop.scrollTop=0;
     }),' ',button('Close',()=>pop.hidden=true),result);
   pop.scrollTop=0;
   try{
