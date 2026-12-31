@@ -108,10 +108,12 @@ function tokens(text){
 }
 function show(text){
   $('text').replaceChildren();
+  let at=0;
   for(const s of segment(text,'sentence'))
     for(const p of tokens(s.segment)){
+      const here=at;at+=p.segment.length;
       if(!p.isWordLike){$('text').append(p.segment);continue}
-      const w=el('span',p.segment);w.className='w';
+      const w=el('span',p.segment);w.className='w';w.at=here;
       w.onclick=()=>tap(w,s.segment.trim());
       $('text').append(w);
     }
@@ -330,10 +332,11 @@ async function readEpub(file){
     const blocks=[...doc.body.querySelectorAll(sel)].filter(e=>!e.querySelector(sel));
     const text=(blocks.length?blocks:[doc.body]).map(e=>e.textContent.replace(/\s+/g,' ').trim()).filter(Boolean).join('\n\n');
     if(!text)continue;
+    const parts=blocks.map(e=>e.textContent.replace(/\s+/g,' ').trim());
     for(const m of marks.filter(m=>m.file===p)){
-      const t=m.id&&doc.getElementById(m.id);
-      const k=t?blocks.findIndex(b=>b===t||b.contains(t)||t.compareDocumentPosition(b)&4):0;
-      toc.push({label:m.label,ch:chapters.length,pos:k>0?words(blocks.slice(0,k).map(b=>b.textContent).join(' ')).length:0});
+      const x=m.id&&doc.getElementById(m.id);
+      const k=x?blocks.findIndex(b=>b===x||b.contains(x)||x.compareDocumentPosition(b)&4):0;
+      toc.push({label:m.label,ch:chapters.length,pos:0,at:parts.slice(0,Math.max(0,k)).filter(Boolean).reduce((n,y)=>n+y.length+2,0)});
     }
     chapters.push(text);
   }
@@ -352,11 +355,11 @@ function trim(chapters){
   const mark=w=>new RegExp('\\*\\*\\* ?'+w+' OF TH(E|IS) PROJECT GUTENBERG EBOOK[\\s\\S]*?\\*\\*\\*','i');
   let c=[...chapters], first=0, gone=0;
   const a=c.findIndex(t=>mark('START').test(t));
-  if(a>=0){c=c.slice(a);const n=words(c[0]).length;c[0]=c[0].split(mark('START')).pop();first=a;gone=n-words(c[0]).length}
+  if(a>=0){c=c.slice(a);const n=c[0].length;c[0]=c[0].split(mark('START')).pop();first=a;gone=n-c[0].length}
   const b=c.findIndex(t=>mark('END').test(t));
   if(b>=0){c=c.slice(0,b+1);c[b]=c[b].slice(0,c[b].search(mark('END')))}
   const keep=c.map((t,i)=>i).filter(i=>c[i].trim());
-  const move=toc=>toc.flatMap(e=>{const i=e.ch-first,ch=keep.indexOf(i);return ch<0?[]:[{label:e.label,ch,pos:Math.max(0,e.pos-(i?0:gone))}]});
+  const move=toc=>toc.flatMap(e=>{const i=e.ch-first,ch=keep.indexOf(i);return ch<0?[]:[{label:e.label,ch,pos:0,at:Math.max(0,e.at-(i?0:gone))}]});
   return {chapters:keep.map(i=>c[i]),move};
 }
 async function add(title,raw,rawToc=[],lang='es'){
@@ -389,9 +392,10 @@ function layout(){
   const end=el('div');end.className='end';end.style.height=H+'px';
   pages=[{top:0,i:0}];
   const line=parseFloat(getComputedStyle(t).lineHeight);
+  const starts=new Set((book.toc||[]).filter(e=>e.ch===book.ch).map(e=>e.pos));
   spans().forEach((w,i)=>{
     const top=w.offsetTop-Math.max(0,(line-w.offsetHeight)/2);
-    if(top+line-pages.at(-1).top>H+1)pages.push({top,i});
+    if(i&&(starts.has(i)||top+line-pages.at(-1).top>H+1))pages.push({top,i});
   });
   t.append(end);
   pi=Math.max(0,pages.findLastIndex(g=>g.i<=book.pos));
@@ -413,6 +417,9 @@ function render(){
   $('toc').hidden=!book.toc?.length;
   show(book.chapters[book.ch]);
   scrollTo(0,0);
+  const list=spans();
+  for(const e of book.toc||[])if(e.ch===book.ch&&e.at!==undefined)e.pos=Math.max(0,list.findIndex(w=>w.at>=e.at));
+  if(book.goto){book.pos=book.goto.pos;delete book.goto}
   if(mode==='pages')layout();
   else{$('text').style.clipPath='none';if(book.pos)spans()[book.pos]?.scrollIntoView();status()}
 }
@@ -483,7 +490,7 @@ document.addEventListener('pointerdown',e=>{
 $('smaller').onclick=()=>resize(-.1);
 $('bigger').onclick=()=>resize(.1);
 $('home').onclick=library;
-$('toc').onchange=e=>{const t=book.toc[e.target.value];book.ch=t.ch;book.pos=t.pos;render();db('put',book)};
+$('toc').onchange=e=>{const t=book.toc[e.target.value];book.ch=t.ch;book.goto=t;render();db('put',book)};
 let resizing;
 addEventListener('resize',()=>{clearTimeout(resizing);resizing=setTimeout(()=>{if(book&&mode==='pages')layout()},200)});
 let touch;
