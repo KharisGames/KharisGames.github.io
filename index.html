@@ -21,14 +21,13 @@ summary{cursor:pointer;font-weight:600}
 .shelf{border-bottom:.7rem solid var(--wood);border-radius:0 0 4px 4px;box-shadow:0 6px 8px -5px #0006;padding:0 .5rem;margin-bottom:1.2rem}
 .spine{display:flex;flex-wrap:nowrap;align-items:center;gap:.6rem;color:#fbf3e2;padding:.4rem .7rem;margin-top:2px;border-radius:6px;border-left:10px double #e4c98a99;border-right:10px double #e4c98a99;box-shadow:inset 0 2px 0 #fff2,inset 0 -3px 0 #0003}
 .spine .name{flex:1;min-width:0;text-align:left;background:none;border:0;border-radius:4px;color:inherit;padding:0;font-family:Literata,Georgia,serif}
-.name>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name>*{display:block;overflow-wrap:anywhere}
 .name small{opacity:.85}
 .spine .meta{font-size:.8rem;white-space:nowrap}
 .spine button:not(.name){flex:none;background:#0003;border-color:#fbf3e266;color:inherit}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 #toc{flex:1;min-width:0}
 #text{position:relative;font:var(--size,1.3rem)/1.8 Literata,Georgia,serif;white-space:pre-wrap}
-#reader{padding-bottom:55vh}
 .w{cursor:pointer;border-radius:3px}
 .w.on{background:var(--mark)}
 #pop{position:fixed;inset:auto 0 0 0;max-height:45vh;overflow:auto;background:var(--panel);padding:1rem max(1rem,calc(50% - 19rem));border-radius:1.25rem 1.25rem 0 0;box-shadow:0 0 20px #0005}
@@ -43,6 +42,11 @@ summary{cursor:pointer;font-weight:600}
 .paged #reader{flex:1;min-height:0;display:flex;flex-direction:column;padding:0}
 .paged .bar{margin:.25rem 0}
 .paged #text{flex:1;min-height:0;overflow:hidden}
+.seg{display:flex;flex:none}
+.seg button{border-radius:1.25rem 0 0 1.25rem}
+.seg button+button{border-radius:0 1.25rem 1.25rem 0;border-left:0}
+#home{flex:none}
+.close{float:right;position:sticky;top:0;width:2.6rem;padding:0;margin-left:.5rem}
 </style>
 </head>
 <body>
@@ -66,7 +70,7 @@ summary{cursor:pointer;font-weight:600}
 </details>
 </div>
 <div id="reader" hidden>
-<p class="bar"><button id="home">Library</button><select id="toc" aria-label="Chapter"></select><button id="smaller">A−</button><button id="bigger">A+</button><button id="mode">Scroll</button></p>
+<p class="bar"><button id="home" aria-label="Library">←</button><select id="toc" aria-label="Chapter"></select><span class="seg"><button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Larger text">A+</button></span></p>
 <div id="text" lang="es"></div>
 <p class="bar"><button id="prev">← Previous</button> <span id="where"></span> <button id="next">Next →</button></p>
 </div>
@@ -77,7 +81,7 @@ summary{cursor:pointer;font-weight:600}
 let LANG='es';
 let UI={};
 const t=s=>UI[s]||s;
-const SRC=(()=>{try{return JSON.parse(localStorage.getItem('src'))}catch{}})()||navigator.language.split('-')[0];
+let SRC=(()=>{try{return JSON.parse(localStorage.getItem('src'))}catch{}})()||navigator.language.split('-')[0];
 const langName=c=>{try{return new Intl.DisplayNames([SRC],{type:'language'}).of(c)}catch{return c}};
 const SAMPLE=`El gato de Ana
 
@@ -263,13 +267,15 @@ async function tap(span,sentence){
   const result=el('div',t('Looking up…')), translation=el('div');
   pop.hidden=false;
   pop.classList.toggle('top',span.getBoundingClientRect().top>innerHeight/2);
-  pop.replaceChildren(translation,el('h2',word),el('div',ipa(word)),button('Play word',()=>speak(word)),' ',
+  const close=button('✕',()=>pop.hidden=true);
+  close.className='close';close.setAttribute('aria-label',t('Close'));
+  pop.replaceChildren(close,translation,el('h2',word),el('div',ipa(word)),button('Play word',()=>speak(word)),' ',
     button('Play sentence',()=>speak(sentence)),' ',
     button('Translate sentence',async()=>{
       translation.className='sent';
       const translated=await translate(sentence).catch(()=>'Couldn’t translate. Try again later.');
       translation.replaceChildren(el('small',t('Translation')),el('div',translated));pop.scrollTop=0;
-    }),' ',button('Close',()=>pop.hidden=true),result);
+    }),' ',result);
   pop.scrollTop=0;
   try{
     const entries=[...await lookup(word)];
@@ -362,7 +368,7 @@ async function add(title,raw,rawToc=[],lang='es'){
 
 let book,timer;
 const words=t=>tokens(t).filter(p=>p.isWordLike).map(p=>p.segment);
-let pages=[],pi=0,mode=store.get('mode')||'pages';
+let pages=[],pi=0,mode='pages';
 const spans=()=>[...$('text').querySelectorAll('.w')];
 const firstVisible=()=>Math.max(0,spans().findIndex(w=>w.getBoundingClientRect().bottom>0));
 function savePos(){
@@ -402,7 +408,7 @@ function render(){
   LANG=book.lang||'es';$('text').lang=LANG;
   $('pop').hidden=true;
   document.body.classList.toggle('paged',mode==='pages');
-  $('mode').textContent=t(mode==='pages'?'Scroll':'Pages');
+  
   $('toc').replaceChildren(...(book.toc||[]).map((e,i)=>new Option(e.label,i)));
   $('toc').hidden=!book.toc?.length;
   show(book.chapters[book.ch]);
@@ -470,13 +476,16 @@ function spine(title,note,meta,open,action){
   row.append(name,info,action);return row;
 }
 function shelfOf(rows){const d=el('div');d.className='shelf';d.append(...rows);return d}
+document.addEventListener('pointerdown',e=>{
+  if($('pop').hidden||e.target.closest('#pop,.w'))return;
+  $('pop').hidden=true;document.querySelector('.on')?.classList.remove('on');
+});
 $('smaller').onclick=()=>resize(-.1);
 $('bigger').onclick=()=>resize(.1);
 $('home').onclick=library;
 $('toc').onchange=e=>{const t=book.toc[e.target.value];book.ch=t.ch;book.pos=t.pos;render();db('put',book)};
 let resizing;
 addEventListener('resize',()=>{clearTimeout(resizing);resizing=setTimeout(()=>{if(book&&mode==='pages')layout()},200)});
-$('mode').onclick=()=>{savePos();mode=mode==='pages'?'scroll':'pages';store.set('mode',mode);render()};
 let touch;
 $('text').ontouchstart=e=>touch=e.touches[0];
 $('text').ontouchend=e=>{const t=e.changedTouches[0],x=t.clientX-touch.clientX;if(mode==='pages'&&Math.abs(x)>60&&Math.abs(x)>2*Math.abs(t.clientY-touch.clientY))turn(x<0?1:-1)};
@@ -485,7 +494,7 @@ $('next').onclick=()=>turn(1);
 $('load').onclick=()=>{const t=$('input').value.trim();if(t)add(t.slice(0,30),split(t),[],$('own').value);$('input').value=''};
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  $('status').textContent='Importing…';
+  $('status').textContent=t('Importing…');
   try{
     const b=/\.epub$/i.test(f.name)?await readEpub(f):{title:f.name.replace(/\.txt$/i,''),chapters:split(await f.text())};
     await add(b.title,b.chapters,b.toc,b.lang||$('own').value);$('status').textContent='';
@@ -512,14 +521,19 @@ async function shelf(all){
   })):el('p',t('No books here yet.')));
 }
 async function localize(){
-  if(SRC==='en')return;
-  UI=await fetch(`ui/${SRC}.json`).then(r=>r.ok?r.json():{}).catch(()=>({}));
-  const fixed=[...document.querySelectorAll('#speak,#learn,h1,h2,summary,#load,#home,#prev,#next,#mode,.file,details p')].map(e=>e.firstChild).filter(n=>n?.nodeType===3&&n.textContent.trim());
-  const fields=[...document.querySelectorAll('[placeholder]')];
-  const strings=[...fixed.map(n=>n.textContent.trim()),...fields.map(f=>f.placeholder),'Add','Added','Delete','Looking up…','Translation','Grammar and more meanings','No books here yet.','Level','Play word','Play sentence','Translate sentence','Close','Scroll','Pages'];
-  for(const x of new Set(strings))if(!UI[x])UI[x]=await translate(x,'en').catch(()=>x);
-  fixed.forEach(n=>n.textContent=t(n.textContent.trim())+' ');
-  fields.forEach(f=>f.placeholder=t(f.placeholder));
+  const text=await fetch('ui.tsv').then(r=>r.ok?r.text():'').catch(()=>'');
+  const [head,...rows]=text.trim().split(/\r?\n/).map(l=>l.split('\t').map(c=>c.trim()));
+  const langs=head[0]?head:['en'];
+  if(!langs.includes(SRC))SRC='en';
+  const col=langs.indexOf(SRC);
+  UI=Object.fromEntries(rows.map(r=>[r[0],r[col]||r[0]]));
+  for(const e of document.querySelectorAll('#speak,#learn,h1,h2,summary,#load,#prev,#next,.file,details p')){
+    const n=e.firstChild;
+    if(n?.nodeType===3&&n.textContent.trim())n.textContent=t(n.textContent.trim())+' ';
+  }
+  $('input').placeholder=t($('input').placeholder);
+  $('home').setAttribute('aria-label',t('Library'));
+  return langs;
 }
 (async()=>{
   const all=await fetch('books/books.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
@@ -530,12 +544,12 @@ async function localize(){
     $(id).value=value;
   };
   const learning=store.get('lang')||'es';
-  fill('src',[...codes,SRC],SRC);
-  fill('own',[...codes,learning],learning);
+    fill('own',[...codes,learning],learning);
   fill('lang',offered.length?offered:[learning],offered.includes(learning)?learning:offered[0]||learning);
   $('src').onchange=()=>{store.set('src',$('src').value);location.reload()};
   $('lang').onchange=()=>{store.set('lang',$('lang').value);$('own').value=$('lang').value;shelf(all)};
-  await localize();
+  const spoken=await localize();
+  fill('src',spoken,SRC);
   await library();
   shelf(all);
 })();
