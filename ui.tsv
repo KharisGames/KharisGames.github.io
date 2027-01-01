@@ -1,26 +1,30 @@
-en	sv	es	fr
-I speak	Jag talar	Hablo	Je parle
-My books	Mina böcker	Mis libros	Mes livres
-Download books	Ladda ner böcker	Descargar libros	Télécharger des livres
-I’m learning	Jag lär mig	Estoy aprendiendo	J’apprends
-Add your own book or text	Lägg till egen bok eller text	Añade tu propio libro o texto	Ajouter votre livre ou texte
-Language	Språk	Idioma	Langue
-Add EPUB or text file	Lägg till EPUB eller textfil	Añadir EPUB o archivo de texto	Ajouter un EPUB ou un fichier texte
-Or paste text here	Eller klistra in text här	O pega el texto aquí	Ou collez le texte ici
-Add pasted text	Lägg till inklistrad text	Añadir texto pegado	Ajouter le texte collé
-← Previous	← Föregående	← Anterior	← Précédent
-Next →	Nästa →	Siguiente →	Suivant →
-Library	Bibliotek	Biblioteca	Bibliothèque
-Add	Lägg till	Añadir	Ajouter
-Added	Tillagd	Añadido	Ajouté
-Delete	Ta bort	Eliminar	Supprimer
-Level	Nivå	Nivel	Niveau
-No books here yet.	Inga böcker här ännu.	Todavía no hay libros.	Pas encore de livres.
-Importing…	Importerar…	Importando…	Importation…
-Looking up…	Slår upp…	Buscando…	Recherche…
-Translation	Översättning	Traducción	Traduction
-Grammar and more meanings	Grammatik och fler betydelser	Gramática y más significados	Grammaire et autres sens
-Play word	Spela upp ordet	Escuchar palabra	Écouter le mot
-Play sentence	Spela upp meningen	Escuchar frase	Écouter la phrase
-Translate sentence	Översätt meningen	Traducir frase	Traduire la phrase
-Close	Stäng	Cerrar	Fermer
+en	sv	es	fr	zh	hi	ar	bn	pt	ru	id
+I speak	Jag talar	Hablo	Je parle	我会说	मैं बोलता हूँ	أتحدث	আমি বলি	Eu falo	Я говорю	Saya berbicara
+My books	Mina böcker	Mis libros	Mes livres	我的书	मेरी किताबें	كتبي	আমার বই	Meus livros	Мои книги	Buku saya
+Download books	Ladda ner böcker	Descargar libros	Télécharger des livres	下载书籍	किताबें डाउनलोड करें	تنزيل الكتب	বই ডাউনলোড করুন	Baixar livros	Скачать книги	Unduh buku
+I’m learning	Jag lär mig	Estoy aprendiendo	J’apprends	我在学习	मैं सीख रहा हूँ	أنا أتعلم	আমি শিখছি	Estou aprendendo	Я изучаю	Saya belajar
+Add your own book or text	Lägg till egen bok eller text	Añade tu propio libro o texto	Ajouter votre livre ou texte	添加自己的书或文本	अपनी किताब या पाठ जोड़ें	أضف كتابك أو نصك	নিজের বই বা লেখা যোগ করুন	Adicione seu livro ou texto	Добавить свою книгу или текст	Tambahkan buku atau teks Anda
+Language	Språk	Idioma	Langue	语言	भाषा	اللغة	ভাষা	Idioma	Язык	Bahasa
+Add EPUB or text file	Lägg till EPUB eller textfil	Añadir EPUB o archivo de texto	Ajouter un EPUB ou un fichier texte	添加 EPUB 或文本文件	EPUB या टेक्स्ट फ़ाइल जोड़ें	أضف ملف EPUB أو ملفًا نصيًا	EPUB বা টেক্সট ফাইল যোগ করুন	Adicionar EPUB ou arquivo de texto	Добавить EPUB или текстовый файл	Tambahkan EPUB atau berkas teks
+Or paste text here	Eller klistra in text här	O pega el texto aquí	Ou collez le texte ici	或在此粘贴文本	या यहाँ पाठ चिपकाएँ	أو الصق النص هنا	অথবা এখানে লেখা পেস্ট করুন	Ou cole o texto aqui	Или вставьте текст сюда	Atau tempel teks di sini
+Add pasted text	Lägg till inklistrad text	Añadir texto pegado	Ajouter le texte collé	添加粘贴的文本	चिपकाया गया पाठ जोड़ें	أضف النص الملصق	পেস্ট করা লেখা যোগ করুন	Adicionar texto colado	Добавить вставленный текст	Tambahkan teks yang ditempel
+← Previous	← Föregående	← Anterior	← Précédent	← 上一页	← पिछला	→ السابق	← আগের	← Anterior	← Назад	← Sebelumnya
+Next →	Nästa →	Siguiente →	Suivant →	下一页 →	अगला →	التالي ←	পরের →	Próximo →	Вперёд →	Berikutnya →
+Library	Bibliotek	Biblioteca	Bibliothèque	书库	पुस्तकालय	المكتبة	গ্রন্থাগার	Biblioteca	Библиотека	Perpustakaan
+Add	Lägg till	Añadir	Ajouter	添加	जोड़ें	إضافة	যোগ করুন	Adicionar	Добавить	Tambah
+Added	Tillagd	Añadido	Ajouté	已添加	जोड़ा गया	تمت الإضافة	যোগ হয়েছে	Adicionado	Добавлено	Ditambahkan
+Delete	Ta bort	Eliminar	Supprimer	删除	हटाएँ	حذف	মুছুন	Excluir	Удалить	Hapus
+Level	Nivå	Nivel	Niveau	级别	स्तर	المستوى	স্তর	Nível	Уровень	Tingkat
+No books here yet.	Inga böcker här ännu.	Todavía no hay libros.	Pas encore de livres.	这里还没有书。	यहाँ अभी कोई किताब नहीं है।	لا توجد كتب هنا بعد.	এখানে এখনও কোনো বই নেই।	Ainda não há livros aqui.	Здесь пока нет книг.	Belum ada buku di sini.
+Importing…	Importerar…	Importando…	Importation…	正在导入…	आयात हो रहा है…	جارٍ الاستيراد…	আমদানি হচ্ছে…	Importando…	Импорт…	Mengimpor…
+Looking up…	Slår upp…	Buscando…	Recherche…	查询中…	खोज रहे हैं…	جارٍ البحث…	খোঁজা হচ্ছে…	Procurando…	Поиск…	Mencari…
+Translation	Översättning	Traducción	Traduction	翻译	अनुवाद	الترجمة	অনুবাদ	Tradução	Перевод	Terjemahan
+Grammar and more meanings	Grammatik och fler betydelser	Gramática y más significados	Grammaire et autres sens	语法和更多释义	व्याकरण और अन्य अर्थ	القواعد ومعانٍ أخرى	ব্যাকরণ ও আরও অর্থ	Gramática e mais significados	Грамматика и другие значения	Tata bahasa dan arti lainnya
+Play word	Spela upp ordet	Escuchar palabra	Écouter le mot	播放单词	शब्द सुनें	استمع إلى الكلمة	শব্দটি শুনুন	Ouvir palavra	Прослушать слово	Putar kata
+Play sentence	Spela upp meningen	Escuchar frase	Écouter la phrase	播放句子	वाक्य सुनें	استمع إلى الجملة	বাক্যটি শুনুন	Ouvir frase	Прослушать предложение	Putar kalimat
+Translate sentence	Översätt meningen	Traducir frase	Traduire la phrase	翻译句子	वाक्य का अनुवाद करें	ترجم الجملة	বাক্যটি অনুবাদ করুন	Traduzir frase	Перевести предложение	Terjemahkan kalimat
+Close	Stäng	Cerrar	Fermer	关闭	बंद करें	إغلاق	বন্ধ করুন	Fechar	Закрыть	Tutup
+I am developing and maintaining this app for free. If you think that it has given you any benefit, would you consider supporting my work on Ko-fi? If not, that’s cool too. Please enjoy the app.	Jag utvecklar och underhåller den här appen gratis. Om du tycker att den har gett dig något, vill du stödja mitt arbete på Ko-fi? Om inte, är det helt okej. Hoppas du trivs med appen.	Desarrollo y mantengo esta aplicación gratis. Si te ha sido útil, ¿te gustaría apoyar mi trabajo en Ko-fi? Si no, no pasa nada. Disfruta de la aplicación.	Je développe et maintiens cette application gratuitement. Si elle vous a été utile, voulez-vous soutenir mon travail sur Ko-fi ? Sinon, aucun souci. Profitez bien de l’application.	我免费开发和维护这个应用。如果它对你有帮助，愿意在 Ko-fi 上支持我吗？不愿意也没关系。祝你使用愉快。	मैं इस ऐप को मुफ़्त में बनाता और सँभालता हूँ। अगर इससे आपको कुछ लाभ हुआ हो, तो क्या आप Ko-fi पर मेरे काम का समर्थन करेंगे? अगर नहीं, तो भी कोई बात नहीं। ऐप का आनंद लें।	أطوّر هذا التطبيق وأعتني به مجانًا. إذا كان قد أفادك، فهل تودّ دعم عملي على Ko-fi؟ وإن لم ترغب فلا بأس. استمتع بالتطبيق.	আমি বিনামূল্যে এই অ্যাপটি তৈরি ও রক্ষণাবেক্ষণ করি। এটি আপনার উপকারে এলে, Ko-fi-তে আমার কাজে সহায়তা করবেন কি? না করলেও সমস্যা নেই। অ্যাপটি উপভোগ করুন।	Desenvolvo e mantenho este aplicativo de graça. Se ele foi útil para você, gostaria de apoiar meu trabalho no Ko-fi? Se não, tudo bem. Aproveite o aplicativo.	Я разрабатываю и поддерживаю это приложение бесплатно. Если оно вам пригодилось, не хотите поддержать мою работу на Ko-fi? Если нет, ничего страшного. Приятного пользования.	Saya mengembangkan dan merawat aplikasi ini secara gratis. Jika aplikasi ini bermanfaat bagi Anda, maukah Anda mendukung karya saya di Ko-fi? Jika tidak, tidak apa-apa. Selamat menikmati.
+Yes	Ja	Sí	Oui	是	हाँ	نعم	হ্যাঁ	Sim	Да	Ya
+No	Nej	No	Non	否	नहीं	لا	না	Não	Нет	Tidak
+Support this app	Stöd appen	Apoyar la app	Soutenir l’application	支持本应用	ऐप का समर्थन करें	ادعم التطبيق	অ্যাপটিকে সহায়তা করুন	Apoiar o app	Поддержать приложение	Dukung aplikasi ini

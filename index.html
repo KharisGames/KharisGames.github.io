@@ -9,6 +9,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f5eddd,#1d1815);--fg:light-dark(#2e241c,#eadfca);--panel:light-dark(#fffaf0,#2b231e);--line:light-dark(#d5c3a3,#4a3c31);--wood:light-dark(#8a5a36,#6b4528);--accent:light-dark(#2f5d4f,#8fc3ad);--mark:light-dark(#f6d97a,#6e5410)}
 body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.5 system-ui,sans-serif}
 main{max-width:38rem;margin:auto;padding:1rem}
+#library{padding-bottom:4rem}
 h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.2;margin:1.4rem 0 .6rem}
 h3{font-size:1rem;color:var(--accent)}
 button,select,input,textarea,.file{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:1.25rem;padding:.45rem .9rem;min-height:2.6rem;box-sizing:border-box}
@@ -77,6 +78,7 @@ summary{cursor:pointer;font-weight:600}
 </main>
 <div id="pop" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="support.js"></script>
 <script>
 let LANG='es';
 let UI={};
@@ -532,6 +534,8 @@ async function localize(){
   const [head,...rows]=text.trim().split(/\r?\n/).map(l=>l.split('\t').map(c=>c.trim()));
   const langs=head[0]?head:['en'];
   if(!langs.includes(SRC))SRC='en';
+  document.documentElement.lang=SRC;document.documentElement.dir=SRC==='ar'?'rtl':'ltr';
+  $('text').dir='auto';
   const col=langs.indexOf(SRC);
   UI=Object.fromEntries(rows.map(r=>[r[0],r[col]||r[0]]));
   for(const e of document.querySelectorAll('#speak,#learn,h1,h2,summary,#load,#prev,#next,.file,details p')){
@@ -542,6 +546,7 @@ async function localize(){
   $('home').setAttribute('aria-label',t('Library'));
   return langs;
 }
+Support.init({kofi:'JackWithNoKnife',parent:$('library'),t:s=>t(s)});
 (async()=>{
   const all=await fetch('books/books.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
   const codes='ar cs da de el en es fi fr he hi hu it ja ko la nl no pl pt ro ru sv tr uk zh'.split(' ');
